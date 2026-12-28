@@ -1,0 +1,77 @@
+@startuml
+title Diagramme de séquence — Modification d'une consommation impayée (tarif d'origine conservé)
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 13
+skinparam sequenceArrowColor #167A9B
+skinparam sequenceParticipantBorderColor #167A9B
+skinparam sequenceParticipantBackgroundColor #EAF7FB
+skinparam sequenceGroupBorderColor #E8A23A
+skinparam sequenceGroupBackgroundColor #FFFBF2
+
+autonumber "<b>[0]"
+
+actor "Agent de\nfacturation" as Agent
+boundary "ConsommationsController /\nDialoguesFormulaires" as UI
+participant "Fournisseur" as Fourn
+participant "Facture" as Fac
+participant "Consommation" as Conso
+participant "GestionTarifs" as Tarifs
+
+note over Fac, Tarifs
+  Contexte d'exemple (jeu de démonstration) :
+  Facture FAC-... émise à l'origine avec tarifApplique = 60 DA/m³,
+  puis le tarif courant Eau Particulier est actuellement de 50 DA/m³.
+  Le montant recalculé doit rester fondé sur 60 DA (jamais 50 DA).
+end note
+
+Agent -> UI : clique « Modifier » sur une ligne de consommation
+activate UI
+UI -> Fourn : trouverFactureDe(consommation)
+Fourn --> UI : facture associée
+
+alt Facture au statut PAYEE
+  UI -> Agent : alerte « Modification refusée » :\n« Impossible de modifier une facture payée. »\nAucun champ de saisie éditable n'est proposé.
+else Facture NON_PAYEE
+  UI -> Agent : boîte « Modifier la consommation — Facture FAC-AAAA-NNN »\navec quantité actuelle et aperçu « Nouveau montant : ... »\n(tarifApplique d'origine, bouton « Enregistrer et recalculer »)
+
+  Agent -> UI : saisit une nouvelle quantité et valide
+  UI -> UI : ValidationUtil.analyserQuantiteConsommation(texte)\naperçu en direct = nouvelleQuantite × tarifApplique
+
+  alt Quantité invalide (texte non numérique, 0, négative)
+    UI -> Agent : message d'erreur exact dans le dialogue,\nla quantité et la facture restent inchangées
+  else Quantité valide (> 0)
+    UI -> Fourn : modifierConsommation(consommation, nouvelleQuantite)
+    activate Fourn
+
+    Fourn -> Fourn : localise la Facture liée\n(trouverFactureDe) et vérifie son statut
+
+    alt Vérification définitive : facture devenue payée
+      Fourn -> Fac : recalculerMontantDepuisConsommation()
+      Fac --> Fourn : lève IllegalStateException\n« Impossible de modifier une facture payée. »
+      Fourn --> UI : propage le refus métier
+      UI -> Agent : alerte « Impossible de modifier une facture payée. »
+    else Facture toujours non payée
+      Fourn -> Conso : setQuantite(nouvelleQuantite)\n[même objet Consommation en mémoire]
+      Fourn -> Fac : recalculerMontantDepuisConsommation()
+      Fac -> Conso : getQuantite()
+      Conso --> Fac : nouvelleQuantite
+      Fac -> Fac : montantTotal = FormatUtil.calculerMontant(\n    quantite, this.tarifApplique)\nNE TOUCHE NI au numero NI à tarifApplique
+      Fac --> Fourn : montant recalculé
+      note right of Fac
+        GestionTarifs.getTarif(...) N'EST PAS APPELÉ ici :
+        tarifApplique reste figé à 60 DA
+        même si le tarif courant vaut 50 DA.
+      end note
+      Fourn --> UI : retourne la Facture mise à jour\n(même numéro FAC-AAAA-NNN)
+      deactivate Fourn
+
+      UI -> UI : rafraichir() (mêmes références d'objets valides)
+      UI -> Agent : bandeau de confirmation et tableau actualisé\n(ex. 40 × 60 = 2 400,00 DA)
+    end
+  end
+end
+deactivate UI
+
+@enduml

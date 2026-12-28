@@ -1,0 +1,78 @@
+@startuml
+title Diagramme de séquence — Saisie d'une consommation et facturation automatique
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 13
+skinparam sequenceArrowColor #167A9B
+skinparam sequenceParticipantBorderColor #167A9B
+skinparam sequenceParticipantBackgroundColor #EAF7FB
+skinparam sequenceGroupBorderColor #20A4C7
+skinparam sequenceGroupBackgroundColor #F4FBFD
+
+autonumber "<b>[0]"
+
+actor "Agent de\nfacturation" as Agent
+boundary "ConsommationsView.fxml\n+ ConsommationsController" as Ctrl
+participant "Fournisseur\n(service métier)" as Fourn
+participant "Abonnement" as Abo
+participant "GestionTarifs" as Tarifs
+participant "Consommation" as Conso
+participant "Facture" as Fac
+participant "ValidationUtil /\nFormatUtil" as Util
+boundary "DialoguesCommuns\n(aperçu non bloquant)" as VueFac
+
+Agent -> Ctrl : sélectionne abonné, abonnement (service),\nmois/année (période), quantité et date d'émission
+Agent -> Ctrl : clique « Enregistrer la consommation et générer la facture »
+activate Ctrl
+
+note right of Ctrl
+  Aperçu en direct avant validation :
+  lblTarifApplicable et lblApercuMontant
+  affichent le tarif de la catégorie et le montant.
+end note
+
+Ctrl -> Ctrl : ValidationUtil.analyserQuantiteConsommation(texteSaisie)
+note right : accepte virgule ou point ; refuse texte non numérique.
+
+alt Saisie non numérique ou quantité ≤ 0 / NaN / infinie
+  Ctrl -> Util : analyserQuantiteConsommation(...)
+  Util --> Ctrl : lève ConsommationInvalideException
+  Ctrl -> Agent : bandeau erreur avec le message exact :\n« La quantité saisie doit être un nombre numérique valide. »\nou « Cette consommation doit être supérieure à zéro. »
+else Format numérique valide
+  Ctrl -> Fourn : enregistrerConsommation(abonnement, periode, quantite, dateEmission)
+  activate Fourn
+
+  Fourn -> Fourn : vérifie abonné actif, abonnement actif, période 1900–2999
+  alt Abonné ou abonnement inactif
+    Fourn --> Ctrl : lève ConsommationInvalideException\n(« Abonné inactif : opération impossible. »\nou « Abonnement inactif : opération impossible. »)
+    Ctrl -> Agent : bandeau / alerte d'erreur, aucune facture créée
+  else Abonné et abonnement actifs
+    Fourn -> Abo : trouverConsommationParPeriode(periode)
+    Abo --> Fourn : consommation existante (ou null)
+    alt Une consommation existe déjà pour (abonnement, période)
+      Fourn --> Ctrl : lève ConsommationInvalideException\n« Une facture existe déjà pour cette période. »
+      Ctrl -> Agent : message exact d'unicité périodique
+    else Période libre
+      Fourn -> Conso : new Consommation(periode, quantite, abonnement)
+      Fourn -> Abo : ajouterConsommation(consommation)  [composition]
+      Fourn -> Tarifs : getTarif(typeService, abonne)
+      Tarifs --> Fourn : tarif courant (ex. 50 DA m³ particulier)
+      Fourn -> Fac : new Facture(abonnement, consommation, tarifApplique, dateEmission)
+      activate Fac
+      Fac -> Fac : numero = genererNumeroPourAnnee(annee)\nstatut = NON_PAYEE\ntarifApplique = tarif courant (figé)
+      Fac -> Fac : montantTotal = calculerMontant()\n= quantite × tarifApplique (BigDecimal HALF_UP, 2 déc.)
+      deactivate Fac
+      Fourn -> Fourn : factures.add(facture)
+      Fourn --> Ctrl : facture créée
+      deactivate Fourn
+
+      Ctrl -> Ctrl : rafraichir() (tableaux, listes, indicateurs)
+      Ctrl -> VueFac : creerDialogueDetailsFacture(...).show()\n(fenêtre non modale)
+      Ctrl -> Agent : bandeau de succès « Consommation enregistrée.\nFacture FAC-AAAA-NNN générée automatiquement... »
+    end
+  end
+end
+deactivate Ctrl
+
+@enduml

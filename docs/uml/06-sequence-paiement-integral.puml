@@ -1,0 +1,77 @@
+@startuml
+title Diagramme de séquence — Paiement intégral confirmé et protection contre le double paiement
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 13
+skinparam sequenceArrowColor #167A9B
+skinparam sequenceParticipantBorderColor #167A9B
+skinparam sequenceParticipantBackgroundColor #EAF7FB
+skinparam sequenceGroupBorderColor #39BFA5
+skinparam sequenceGroupBackgroundColor #F3FBF7
+
+autonumber "<b>[0]"
+
+actor "Agent de\nfacturation" as Agent
+boundary "FacturesController /\nPaiementsController" as Ctrl
+boundary "DialoguesCommuns\n(boîtes modales)" as Dlg
+participant "Fournisseur" as Fourn
+participant "Facture" as Fac
+participant "Paiement" as Pai
+
+Agent -> Ctrl : sélectionne une facture et clique « Payer »
+activate Ctrl
+
+alt Facture déjà payée (contrôle préventif)
+  Ctrl -> Agent : bouton « Payer » désactivé /\nalerte « Cette facture est déjà payée. »
+else Facture NON_PAYEE
+  Ctrl -> Dlg : ouvrirDialoguePaiement(fournisseur, facture, rafraichissement)
+  activate Dlg
+  Dlg -> Dlg : retrouve la facture gérée par numéro\n(fournisseur.trouverFactureParNumero)
+  Dlg -> Agent : affiche récapitulatif :\nmontant intégral en lecture seule (tfMontant),\nComboBox ModePaiement (ESPECES par défaut,\nCARTE_BANCAIRE, VIREMENT_BANCAIRE), DatePicker
+
+  Agent -> Dlg : choisit le mode et clique « Confirmer le paiement »
+
+  alt Mode de paiement non sélectionné
+    Dlg -> Agent : alerte de saisie (mode obligatoire), aucun paiement créé
+  else Mode sélectionné
+    Dlg -> Agent : ouvre une 2ᵉ boîte « Confirmer le règlement »\nrécapitulant le montant exact et le mode
+    Agent -> Dlg : clique « Oui, encaisser »
+
+    alt Annulation à l'une des confirmations
+      Dlg --> Ctrl : aucune opération effectuée\n(la facture reste NON_PAYEE)
+    else Règlement confirmé par l'utilisateur
+      Dlg -> Fourn : enregistrerPaiement(facture, mode, datePaiement, montant)
+      activate Fourn
+
+      Fourn -> Fourn : vérifie paiement intégral uniquement\n(montantsEgaux(montant, facture.montantTotal))
+
+      alt Paiement partiel (montant ≠ montant total)
+        Fourn --> Dlg : lève une erreur métier (paiement partiel refusé)
+        Dlg -> Agent : message « Paiement impossible »
+      else Facture déjà payée (contrôle définitif en mémoire)
+        Fourn -> Fac : marquerCommePayee(paiement)
+        Fac --> Fourn : lève IllegalStateException\n« Cette facture est déjà payée. »
+        Fourn --> Dlg : propage le refus
+        Dlg -> Agent : alerte « Paiement impossible » :\n« Cette facture est déjà payée. »\nAucun paiement supplémentaire ajouté.
+      else Facture non payée et montant intégral exact
+        Fourn -> Pai : new Paiement(facture, mode, datePaiement)\nmontant = facture.getMontantTotal()
+        Fourn -> Pai : setMontant(...) validé (> 0)
+        Fourn -> Fac : marquerCommePayee(paiement)
+        Fac -> Fac : this.paiement = paiement\nthis.statut = StatutFacture.PAYEE
+        Fourn -> Fourn : paiements.add(paiement)
+        Fourn --> Dlg : retourne le Paiement créé
+        deactivate Fourn
+
+        Dlg -> Agent : boîte d'information « Paiement enregistré »\n(la facture est « marquée comme payée »)
+        Dlg --> Ctrl : exécute le callback de rafraîchissement
+        Ctrl -> Ctrl : rafraichir() : tableaux, KPI, statistiques\nrevenu encaissé augmenté du montant exact
+        Ctrl -> Agent : bandeau « Le paiement de ... a été enregistré »\nbouton « Payer » désormais désactivé pour cette ligne
+      end
+    end
+  end
+  deactivate Dlg
+end
+deactivate Ctrl
+
+@enduml

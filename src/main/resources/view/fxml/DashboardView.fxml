@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.DashboardController"
+            stylesheets="@../css/style.css" styleClass="page-scroll"
+            fitToWidth="true">
+
+    <VBox fx:id="racine" styleClass="page-container">
+
+        <VBox fx:id="boiteEtatVide" />
+
+        <VBox fx:id="boiteCartesKpi" spacing="12" />
+
+        <Label text="Évolution de la consommation, des règlements et du chiffre d'affaires" styleClass="section-title"/>
+
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Consommation mensuelle d'eau (m³)" styleClass="card-title"/>
+                <Label text="Volume d'eau consommé par période de facturation" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartEau" prefHeight="260"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Consommation mensuelle d'électricité (kWh)" styleClass="card-title"/>
+                <Label text="Énergie consommée par période de facturation" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartElec" prefHeight="260"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label text="Factures payées et non payées" styleClass="card-title"/>
+                <Label text="Répartition du nombre de factures selon leur statut de règlement" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartStatuts" prefHeight="270"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label text="Revenu encaissé mensuel (DA)" styleClass="card-title"/>
+                <Label text="Paiements encaissés regroupés par mois de paiement" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartRevenu" prefHeight="270"/>
+            </VBox>
+        </GridPane>
+
+        <Label text="Activité récente" styleClass="section-title"/>
+
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="33.34" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Dernières factures" styleClass="card-title"/>
+                </HBox>
+                <VBox fx:id="listeDernieresFactures" spacing="6"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1">
+                <Label text="Derniers paiements" styleClass="card-title"/>
+                <VBox fx:id="listeDerniersPaiements" spacing="6"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="2">
+                <Label text="Derniers abonnés inscrits" styleClass="card-title"/>
+                <VBox fx:id="listeDerniersAbonnes" spacing="6"/>
+            </VBox>
+        </GridPane>
+    </VBox>
+</ScrollPane>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.AProposController"
+            stylesheets="@../css/style.css" styleClass="page-scroll"
+            fitToWidth="true">
+
+    <VBox fx:id="racine" styleClass="page-container">
+
+        <VBox styleClass="card" spacing="10">
+            <HBox spacing="16" alignment="CENTER_LEFT">
+                <StackPane fx:id="logoBox"/>
+                <VBox spacing="4">
+                    <Label fx:id="lblNomEntreprise" styleClass="section-title"/>
+                    <Label fx:id="lblSloganEntreprise" styleClass="value-strong"/>
+                    <Label fx:id="lblCoordonnees" styleClass="label-note" wrapText="true"/>
+                </VBox>
+            </HBox>
+            <Label text="Application de gestion de distribution d'eau et d'électricité : gestion des abonnés particuliers et entreprises, abonnements, relevés de consommation, facturation automatique, paiements intégraux, tarifs différenciés, statistiques multicritères, impression et export PDF des factures."
+                   styleClass="label-note" wrapText="true"/>
+            <HBox spacing="10">
+                <Button fx:id="btnAllerDashboard" text="Aller au tableau de bord"
+                        styleClass="btn-primary,btn-toolbar" onAction="#allerAuTableauDeBord"/>
+                <Button fx:id="btnAllerFactures" text="Consulter les factures"
+                        styleClass="btn-outline,btn-toolbar" onAction="#allerAuxFactures"/>
+            </HBox>
+        </VBox>
+
+        <Label fx:id="lblBandeauAPropos" visible="false" managed="false"/>
+
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <VBox styleClass="card" spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Gestion de la session (mémoire vive)" styleClass="section-title"/>
+                <VBox fx:id="boiteCompteursSession" spacing="6"/>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Intégrité des identifiants : " styleClass="form-label"/>
+                    <Label fx:id="lblIntegrite"/>
+                </HBox>
+
+                <VBox styleClass="warning-box" spacing="6">
+                    <Label text="Aucune sauvegarde sur disque (100 % en mémoire)" styleClass="form-label" wrapText="true"/>
+                    <Label text="Toutes les données sont stockées dans des ArrayList en mémoire vive. Aucune base de données ni aucun fichier de sauvegarde n'est utilisé : fermer l'application efface définitivement la session en cours."
+                           styleClass="label-note" wrapText="true"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Button fx:id="btnChargerDemo" text="Charger les données de démonstration"
+                            styleClass="btn-primary,btn-toolbar" maxWidth="Infinity"
+                            onAction="#chargerDemonstration"/>
+                    <Label text="Disponible uniquement lorsque la session est complètement vide. Charge 7 abonnés, 10 abonnements, 21 factures et 16 paiements réalistes sur 3 mois."
+                           styleClass="label-note" wrapText="true"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Button fx:id="btnReinitialiser" text="Réinitialiser la session (tout effacer)"
+                            styleClass="btn-danger,btn-toolbar" maxWidth="Infinity"
+                            onAction="#reinitialiserSession"/>
+                    <Label text="Efface tous les abonnés, abonnements, consommations, factures et paiements, et rétablit les tarifs initiaux (50 / 80 / 10 / 15 DA). Les nouveaux identifiants ne réutilisent jamais d'anciens numéros."
+                           styleClass="label-note" wrapText="true"/>
+                </VBox>
+            </VBox>
+
+            <VBox styleClass="card" spacing="12" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Environnement technique" styleClass="section-title"/>
+                <VBox styleClass="info-box" spacing="6">
+                    <Label fx:id="lblVersionJava" styleClass="value-strong" wrapText="true"/>
+                    <Label fx:id="lblVersionJavaFx" styleClass="value-strong" wrapText="true"/>
+                    <Label text="OpenPDF 1.3.43 (génération PDF vectorielle)  •  JavaFX PrinterJob (impression)" styleClass="label-note" wrapText="true"/>
+                    <Label text="JUnit 5.11.4 (tests unitaires)  •  Maven (build et dépendances)" styleClass="label-note" wrapText="true"/>
+                    <Label fx:id="lblSysteme" styleClass="label-note" wrapText="true"/>
+                </VBox>
+
+                <Label text="Architecture en couches (paquetages)" styleClass="card-title"/>
+                <Label text="• model : entités métier (Abonne abstrait, AbonneParticulier, AbonneEntreprise, Abonnement, Consommation, Facture, Paiement)"
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• service : Fournisseur (orchestrateur métier et mémoire), GestionTarifs, Statistiques, FiltreStatistiques"
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• controller / view : contrôleurs FXML (PageControleur) et vues JavaFX (FXML, CSS, dialogues, document de facture)"
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• enums / interfaces / exceptions / util : énumérations, contrat Facturable, exception métier vérifiée et utilitaires"
+                       styleClass="label-note" wrapText="true"/>
+
+                <Button fx:id="btnVerifierPOO" text="Lancer la démonstration POO (10 scénarios)"
+                        styleClass="btn-secondary,btn-toolbar" maxWidth="Infinity"
+                        onAction="#verifierPOO"/>
+                <Label text="Exécute DemonstrationOOP sur une instance de Fournisseur isolée : vos données de session en cours ne sont pas modifiées. Les résultats s'affichent dans la console de lancement."
+                       styleClass="label-note" wrapText="true"/>
+            </VBox>
+        </GridPane>
+
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0">
+                <Label text="Règles métier fondamentales" styleClass="section-title"/>
+                <Label text="• Un abonné possède au plus un abonnement Eau et un abonnement Électricité (même inactif, le type reste réservé). Numéros uniques ABN-001."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• L'adresse de l'abonnement est celle de l'abonné. Seul un abonné actif peut souscrire ou enregistrer une consommation, et l'abonnement doit être actif."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Consommation strictement positive, unique par (abonnement, période). Toute consommation valide génère automatiquement une facture FAC-AAAA-NNN."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Montant = quantité × tarif appliqué (tarifs initiaux : Eau 50 DA/m³ particulier, 80 DA/m³ entreprise ; Électricité 10 DA/kWh particulier, 15 DA/kWh entreprise)."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Modifier une consommation non payée recalcule la facture avec son tarif d'origine (tarifApplique) et conserve son numéro."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Paiement intégral uniquement (Espèces, Carte bancaire ou Virement bancaire), confirmé, une seule fois. Aucune suppression ni modification de paiement."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Protection de l'historique : un abonné avec historique ne peut pas être supprimé (désactivation possible), et un abonnement ayant un historique ne peut pas être supprimé (désactivation possible). Une facture payée n'est jamais modifiable."
+                       styleClass="label-note" wrapText="true"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1">
+                <Label text="Concepts orientés objet illustrés" styleClass="section-title"/>
+                <Label text="• Encapsulation : attributs privés, accesseurs contrôlés, validations dans les setters et méthodes métier."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Héritage : classe abstraite Abonne spécialisée en AbonneParticulier (prénom) et AbonneEntreprise (raison sociale, registre de commerce) ; ConsommationInvalideException extends Exception."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Polymorphisme et abstraction : getTypeAbonne(), getInformationSpecifique(), copierDepuis(Abonne) redéfinis ; collections polymorphes ArrayList&lt;Abonne&gt;."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Interface Facturable : interface définissant calculerMontant(), implémentée par Facture ; référence d'interface utilisée pour le calcul."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Composition et associations : Abonnement possède ses Consommation (composition, cycle de vie lié) ; associations Abonne–Abonnement (1..*), Abonnement–Facture, Facture–Paiement (1..0..1)."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Éléments statiques et constantes : compteurs statiques pour identifiants et numéros uniques, constantes final de tarifs par défaut et de devise."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Surcharge et this / super : constructeurs surchargés (par défaut, paramétrés), appels this(...) et super(...), copie profonde via constructeur de copie / copierDepuis."
+                       styleClass="label-note" wrapText="true"/>
+                <Label text="• Égalité métier : equals() et hashCode() basés sur l'identifiant unique de chaque entité."
+                       styleClass="label-note" wrapText="true"/>
+            </VBox>
+        </GridPane>
+
+    </VBox>
+</ScrollPane>

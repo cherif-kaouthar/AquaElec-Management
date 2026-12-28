@@ -1,0 +1,109 @@
+@startuml
+title Diagramme de cas d'utilisation — AquaElec Management (en français)
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 13
+skinparam usecase {
+  BackgroundColor #F4FBFD
+  BorderColor #167A9B
+  ArrowColor #243746
+}
+left to right direction
+
+actor "Gestionnaire /\nAgent de facturation" as Agent
+actor "Système PDF /\nImprimante" as Systeme <<secondary>>
+
+rectangle "AquaElec Management (session en mémoire vive)" {
+
+  package "Gestion des abonnés" {
+    usecase "Créer un abonné\n(particulier ou entreprise)" as UC_AjAb
+    usecase "Modifier un abonné" as UC_ModAb
+    usecase "Rechercher et filtrer\nles abonnés" as UC_RecAb
+    usecase "Consulter la fiche\ndétaillée d'un abonné" as UC_Fiche
+    usecase "Désactiver / réactiver\nun abonné" as UC_ActAb
+    usecase "Supprimer un abonné\n(sans historique)" as UC_SupAb
+  }
+
+  package "Gestion des abonnements" {
+    usecase "Créer un abonnement\n(Eau ou Électricité)" as UC_AjAbo
+    usecase "Modifier / désactiver /\nréactiver un abonnement" as UC_ModAbo
+    usecase "Supprimer un abonnement\n(sans historique)" as UC_SupAbo
+  }
+
+  package "Consommations et facturation" {
+    usecase "Saisir une consommation\nmensuelle" as UC_Conso
+    usecase "Générer automatiquement\nla facture" as UC_GenFac
+    usecase "Modifier une consommation\nfacture non payée" as UC_ModConso
+    usecase "Consulter l'historique des\nconsommations et factures" as UC_ListFac
+    usecase "Aperçu et fiche détaillée\nd'une facture" as UC_Apercu
+  }
+
+  package "Paiements et documents" {
+    usecase "Encaisser un paiement\nintégral" as UC_Payer
+    usecase "Confirmer le règlement\n(montant + mode)" as UC_ConfPaiement
+    usecase "Exporter la facture\nau format PDF" as UC_Pdf
+    usecase "Imprimer la facture\n(A4 via PrinterJob)" as UC_Print
+  }
+
+  package "Tarifs et indicateurs" {
+    usecase "Consulter le tableau de bord\n(10 KPI, 4 graphiques)" as UC_Dash
+    usecase "Gérer les 4 tarifs unitaires" as UC_Tarifs
+    usecase "Rétablir les tarifs initiaux\n(50 / 80 / 10 / 15)" as UC_DefTarifs
+    usecase "Consulter les statistiques\nfiltrées (année, mois, service, catégorie)" as UC_Stats
+    usecase "Charger le jeu de\ndémonstration / réinitialiser" as UC_Demo
+  }
+}
+
+' Acteur principal
+Agent --> UC_AjAb
+Agent --> UC_ModAb
+Agent --> UC_RecAb
+Agent --> UC_Fiche
+Agent --> UC_ActAb
+Agent --> UC_SupAb
+
+Agent --> UC_AjAbo
+Agent --> UC_ModAbo
+Agent --> UC_SupAbo
+
+Agent --> UC_Conso
+Agent --> UC_ModConso
+Agent --> UC_ListFac
+Agent --> UC_Apercu
+
+Agent --> UC_Payer
+Agent --> UC_Pdf
+Agent --> UC_Print
+
+Agent --> UC_Dash
+Agent --> UC_Tarifs
+Agent --> UC_DefTarifs
+Agent --> UC_Stats
+Agent --> UC_Demo
+
+' Acteur secondaire (technique)
+Systeme <-- UC_Pdf : génère fichier PDF\n(OpenPDF)
+Systeme <-- UC_Print : dialogue d'impression\n(JavaFX PrinterJob)
+
+' Relations include / extend
+UC_Conso .> UC_GenFac : <<include>>
+UC_ModConso .> UC_GenFac : recalcul montant\n(tarif d'origine)
+UC_Payer .> UC_ConfPaiement : <<include>>
+UC_Payer .> UC_Apercu : statut Payée mis à jour
+UC_DefTarifs .> UC_Tarifs : <<extend>>
+UC_SupAb .> UC_ActAb : alternative proposée\nsi historique existant
+UC_SupAbo .> UC_ModAbo : alternative proposée\n(désactivation)
+
+legend right
+  <b>Acteur unique métier</b> : l'application s'ouvre sans
+  authentification, directement sur le tableau de bord.
+  <b>Règles clés reflétées dans les cas d'utilisation</b> :
+  • une seule consommation (et facture) par abonnement et période ;
+  • paiement intégral uniquement, confirmé en boîte de dialogue ;
+  • modification de consommation interdite si facture payée ;
+  • suppression physique réservée aux objets sans historique,
+    sinon désactivation (conservation de l'historique).
+endlegend
+
+@enduml

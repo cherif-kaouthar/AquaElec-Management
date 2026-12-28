@@ -1,0 +1,244 @@
+@startuml
+title Diagramme de classes — Services, contrôleurs et utilitaires techniques
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 12
+skinparam class {
+  BackgroundColor #F7FCFE
+  BorderColor #167A9B
+  ArrowColor #243746
+}
+hide circle
+
+package "service" #F0F9FC {
+  class Fournisseur {
+    + {static} {final} NOM_ENTREPRISE : String
+    + {static} {final} SLOGAN_ENTREPRISE : String
+    + {static} {final} ADRESSE_ENTREPRISE : String
+    + {static} {final} TELEPHONE_ENTREPRISE : String
+    + {static} {final} EMAIL_ENTREPRISE : String
+    - {final} abonnes : ArrayList<Abonne>
+    - {final} abonnements : ArrayList<Abonnement>
+    - {final} factures : ArrayList<Facture>
+    - {final} paiements : ArrayList<Paiement>
+    - {final} gestionTarifs : GestionTarifs
+    - {final} statistiques : Statistiques
+    --
+    + Fournisseur()
+    + Fournisseur(tarifs : GestionTarifs)
+    + ajouterAbonne(a : Abonne) : Abonne
+    + modifierAbonne(id : int, ...) : Abonne
+    + desactiverAbonne(a : Abonne) / reactiverAbonne(a : Abonne) : void
+    + supprimerAbonne(a : Abonne) : void
+    + getAbonnes() : ArrayList<Abonne>
+    + rechercherAbonnes(...) : ArrayList<Abonne>
+    + creerAbonnement(a : Abonne, t : TypeService) : Abonnement
+    + modifierAbonnement(...) / desactiverAbonnement(...) : void
+    + supprimerAbonnement(a : Abonnement) : void
+    + getAbonnements() : ArrayList<Abonnement>
+    + enregistrerConsommation(a : Abonnement, p : YearMonth, q : double) : Facture
+    + modifierConsommation(c : Consommation, q : double) : Facture
+    + getConsommations() : ArrayList<Consommation>
+    + trouverFactureParNumero(n : String) : Facture
+    + trouverFactureDe(c : Consommation) : Facture
+    + getFactures() : ArrayList<Facture>
+    + enregistrerPaiement(f : Facture, m : ModePaiement) : Paiement
+    + enregistrerPaiement(f : Facture, m : ModePaiement, d : LocalDate, mt : double) : Paiement
+    + getPaiements() : ArrayList<Paiement>
+    + getGestionTarifs() : GestionTarifs
+    + getStatistiques() : Statistiques
+    + modifierTarifs(eP : double, eE : double, lP : double, lE : double) : void
+    + estVide() : boolean
+    + reinitialiserDonnees() : void
+    + chargerDonneesDemonstration() : void
+    + integriteIdentifiantsValide() : boolean
+  }
+
+  class GestionTarifs {
+    + {static} {final} TARIF_DEFAUT_EAU_PARTICULIER : double = 50.0
+    + {static} {final} TARIF_DEFAUT_EAU_ENTREPRISE : double = 80.0
+    + {static} {final} TARIF_DEFAUT_ELECTRICITE_PARTICULIER : double = 10.0
+    + {static} {final} TARIF_DEFAUT_ELECTRICITE_ENTREPRISE : double = 15.0
+    - tarifEauParticulier : double
+    - tarifEauEntreprise : double
+    - tarifElectriciteParticulier : double
+    - tarifElectriciteEntreprise : double
+    --
+    + GestionTarifs()
+    + GestionTarifs(eP, eE, lP, lE : double)
+    + getTarif(t : TypeService, c : CategorieAbonne) : double
+    + getTarif(t : TypeService, a : Abonne) : double
+    + reinitialiserTarifsInitiaux() : void
+    + getTarifEauParticulier() / setTarifEauParticulier(...) : double
+    + getTarifEauEntreprise() / setTarifEauEntreprise(...) : double
+    + getTarifElectriciteParticulier() / setTarifElectriciteParticulier(...) : double
+    + getTarifElectriciteEntreprise() / setTarifElectriciteEntreprise(...) : double
+  }
+
+  class Statistiques {
+    - {final} fournisseur : Fournisseur
+    --
+    + Statistiques(f : Fournisseur)
+    + getTotalAbonnes([f : FiltreStatistiques]) : int
+    + getTotalParticuliers([f]) / getTotalEntreprises([f]) : int
+    + getTotalAbonnesActifs([f]) / getTotalAbonnesInactifs([f]) : int
+    + getTotalAbonnements([f]) / getTotalAbonnementsEau([f]) : int
+    + getTotalFactures([f]) / getTotalFacturesPayees([f]) : int
+    + getTotalFacturesNonPayees([f]) : int
+    + getMontantTotalFacture([f]) : double
+    + getRevenuTotalEncaisse([f]) : double
+    + getNombrePaiements([f]) : int
+    + getRevenuParModePaiement([f]) : Map<ModePaiement, Double>
+    + getConsommationTotaleEau([f]) / getConsommationTotaleElectricite([f]) : double
+    + getConsommationMensuelleEau([f]) / getConsommationMensuelleElectricite([f]) : Map<YearMonth, Double>
+    + getRevenuMensuel(...) : Map<YearMonth, Double>
+    + getAnneesDisponibles() : List<Integer>
+  }
+
+  class FiltreStatistiques {
+    - annee : Integer
+    - mois : Integer
+    - typeService : TypeService
+    - categorieAbonne : CategorieAbonne
+    --
+    + FiltreStatistiques()
+    + FiltreStatistiques(annee : Integer, mois : Integer, s : TypeService, c : CategorieAbonne)
+    + {static} sansFiltre() : FiltreStatistiques
+    + correspondPeriode(p : YearMonth) : boolean
+    + correspondDate(d : LocalDate) : boolean
+    + getAnnee() / setAnnee(...) / getMois() / setMois(...)
+    + getTypeService() / setTypeService(...) / getCategorieAbonne() / setCategorieAbonne(...)
+  }
+}
+
+package "controller" #F3FBF7 {
+  interface Rafraichissable {
+    + rafraichir() : void
+  }
+  interface PageControleur {
+    + setFournisseur(f : Fournisseur) : void
+    + setNavigateur(n : Consumer<String>) : void
+  }
+
+  class MainController {
+    - {static} {final} PAGES : Map<String, InfoPage>
+    - {final} pagesChargees : Map<String, Parent>
+    - {final} controleurs : Map<String, PageControleur>
+    - {final} boutonsParCle : Map<String, Button>
+    - fournisseur : Fournisseur
+    - clePageCourante : String
+    --
+    + initialize(url : URL, rb : ResourceBundle) : void
+    + setFournisseur(f : Fournisseur) : void
+    + afficherPage(cle : String) : void
+    + getClePageCourante() : String
+    + getControleur(cle : String) : PageControleur
+    + getVue(cle : String) : Parent
+    + getBoutonsNavigation() : List<Button>
+  }
+
+  class "9 contrôleurs de pages FXML" as ControllersPages {
+    DashboardController, AbonnesController
+    AbonnementsController, ConsommationsController
+    FacturesController, PaiementsController
+    TarifsController, StatistiquesController
+    AProposController
+    --
+    + setFournisseur(f : Fournisseur) : void
+    + setNavigateur(n : Consumer<String>) : void
+    + rafraichir() : void
+  }
+}
+
+package "view (services et dialogues techniques)" #F2FAFD {
+  class PdfExportService {
+    + {static} exporterFacture(f : Facture, dest : File) : File
+  }
+  class ImpressionService {
+    + {static} imprimer(f : Facture, w : Window) : boolean
+    + {static} imprimerDirectement(f : Facture) : boolean
+  }
+  class FactureDocument {
+    + {static} creerDocument(f : Facture) : Parent
+  }
+  class DialoguesCommuns {
+    + {static} afficherAlerte(...) / confirmer(...) : void
+    + {static} ouvrirDialoguePaiement(f : Fournisseur, fac : Facture, apres : Runnable) : void
+    + {static} creerDialogueDetailsFacture(...) : Dialog<Void>
+  }
+  class DialoguesFormulaires {
+    + {static} afficherFormulaireAbonne(...) : void
+    + {static} afficherFormulaireAbonnement(...) : void
+    + {static} afficherModificationConsommation(...) : void
+  }
+}
+
+package "util" #FAFBFC {
+  class FormatUtil {
+    + {static} calculerMontant(q : double, t : double) : double
+    + {static} arrondir(v : double) : double
+    + {static} montantsEgaux(a : double, b : double) : boolean
+    + {static} formaterMontant(v : double) : String
+    + {static} formaterDate(d : LocalDate) : String
+    + {static} formaterPeriode(p : YearMonth) : String
+  }
+  class ValidationUtil {
+    + {static} analyserQuantiteConsommation(s : String) : double
+    + {static} analyserQuantiteConsommation(q : double) : double
+    + {static} verifierEmail(e : String) : void
+    + {static} verifierTelephone(t : String) : void
+    + {static} verifierTarif(t : double) : void
+    + {static} verifierTexteObligatoire(s : String, msg : String) : void
+  }
+}
+
+' Modèle abrégé en types externes (voir 01-diagramme-classes-metier.puml)
+class "model.Abonne, Abonnement,\nConsommation, Facture, Paiement" as DomaineMetier #F4FBFD
+enum "enums.TypeService, CategorieAbonne,\nModePaiement, StatutFacture" as Enums #F4FBF8
+class "exceptions.ConsommationInvalideException" as ExcMetier #FFF8F0
+
+' Relations services
+Fournisseur *-- "1" GestionTarifs : tarifs courants
+Fournisseur *-- "1" Statistiques : indicateurs
+Fournisseur o-- "0..*" DomaineMetier : gère en mémoire\n(copies défensives)
+Statistiques --> Fournisseur : lit les données
+Statistiques ..> FiltreStatistiques : filtre optionnel (0..1)
+Fournisseur ..> ExcMetier : propage / lève
+GestionTarifs ..> Enums
+FiltreStatistiques ..> Enums
+
+' Relations contrôleurs
+Rafraichissable <|-- PageControleur
+PageControleur <|.. ControllersPages
+MainController --> "0..9" PageControleur : charge et met en cache
+MainController --> Fournisseur : partage l'instance unique
+ControllersPages --> Fournisseur : appelle les règles métier
+ControllersPages --> DomaineMetier
+ControllersPages ..> DialoguesCommuns : affiche retours / paiements
+ControllersPages ..> DialoguesFormulaires : formulaires modaux
+ControllersPages ..> PdfExportService : export PDF
+ControllersPages ..> ImpressionService : impression
+
+' Relations utilitaires et techniques
+DialoguesCommuns --> Fournisseur : opérations confirmées
+DialoguesFormulaires --> Fournisseur : validation modale
+DialoguesFormulaires ..> ExcMetier : intercepte
+FactureDocument ..> DomaineMetier
+PdfExportService ..> DomaineMetier
+ImpressionService ..> FactureDocument
+DomaineMetier ..> FormatUtil
+DomaineMetier ..> ValidationUtil
+ValidationUtil ..> ExcMetier : lève
+FactureDocument --> Fournisseur : constantes d'en-tête
+
+note bottom of Fournisseur
+  <b>Cœur métier en mémoire vive</b> : les 4 listes ArrayList sont
+  privées et internes ; les accesseurs getAbonnes(), getFactures(),
+  getPaiements() et getConsommations() renvoient des <b>copies défensives</b>.
+  Les consommations sont composées dans chaque Abonnement.
+  Aucun fichier de persistance ni base de données.
+end note
+
+@enduml

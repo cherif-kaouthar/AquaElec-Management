@@ -1,0 +1,275 @@
+@startuml
+title Diagramme de classes — Modèle métier d'AquaElec Management
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 12
+skinparam class {
+  BackgroundColor #F4FBFD
+  BorderColor #167A9B
+  ArrowColor #243746
+}
+skinparam package {
+  BackgroundColor #F7FCFE
+  BorderColor #20A4C7
+  FontColor #167A9B
+}
+hide circle
+
+package "interfaces" #F2FAFD {
+  interface Facturable {
+    + calculerMontant() : double
+  }
+}
+
+package "enums" #F4FBF8 {
+  enum TypeService {
+    EAU("Eau", "m³")
+    ELECTRICITE("Électricité", "kWh")
+    --
+    - libelle : String
+    - unite : String
+    + getLibelle() : String
+    + getUnite() : String
+    + {static} depuisTexte(s : String) : TypeService
+  }
+  enum CategorieAbonne {
+    PARTICULIER("Particulier")
+    ENTREPRISE("Entreprise")
+    --
+    - libelle : String
+    + getLibelle() : String
+  }
+  enum ModePaiement {
+    ESPECES("Espèces")
+    CARTE_BANCAIRE("Carte bancaire")
+    VIREMENT_BANCAIRE("Virement bancaire")
+    --
+    - libelle : String
+    + getLibelle() : String
+  }
+  enum StatutFacture {
+    NON_PAYEE("Non payée")
+    PAYEE("Payée")
+    --
+    - libelle : String
+    + getLibelle() : String
+  }
+}
+
+package "exceptions" #FFF8F0 {
+  class ConsommationInvalideException {
+    + ConsommationInvalideException()
+    + ConsommationInvalideException(message : String)
+    + ConsommationInvalideException(message : String, cause : Throwable)
+  }
+}
+class Exception << (J,#DCE6EC) java.lang >> {
+}
+
+package "model" #F4F9FC {
+  abstract class Abonne {
+    - {static} compteurId : int
+    - id : int
+    - nom : String
+    - adresse : String
+    - telephone : String
+    - email : String
+    - actif : boolean
+    --
+    + Abonne()
+    + Abonne(nom, adresse, telephone, email : String)
+    + Abonne(nom, adresse, telephone, email : String, actif : boolean)
+    + {abstract} getTypeAbonne() : String
+    + {abstract} getCategorieAbonne() : CategorieAbonne
+    + {abstract} getInformationSpecifique() : String
+    + {abstract} copierDepuis(autre : Abonne) : void
+    + validerDonnees() : void
+    + getNomComplet() : String
+    + getStatutTexte() : String
+    + desactiver() : void
+    + reactiver() : void
+    # copierChampsCommuns(autre : Abonne) : void
+    + getId() : int
+    + getNom() / setNom(...) : String
+    + getAdresse() / setAdresse(...) : String
+    + getTelephone() / setTelephone(...) : String
+    + getEmail() / setEmail(...) : String
+    + isActif() / setActif(...) : boolean
+    + equals(obj : Object) : boolean
+    + hashCode() : int
+    + toString() : String
+  }
+
+  class AbonneParticulier {
+    - prenom : String
+    --
+    + AbonneParticulier()
+    + AbonneParticulier(nom, prenom, adresse, tel, email : String)
+    + AbonneParticulier(nom, prenom, adresse, tel, email : String, actif : boolean)
+    + getPrenom() / setPrenom(...) : String
+    + getTypeAbonne() : String
+    + getCategorieAbonne() : CategorieAbonne
+    + getInformationSpecifique() : String
+    + getNomComplet() : String
+    + validerDonnees() : void
+    + copierDepuis(autre : Abonne) : void
+  }
+
+  class AbonneEntreprise {
+    - raisonSociale : String
+    - registreCommerce : String
+    --
+    + AbonneEntreprise()
+    + AbonneEntreprise(rs, rc, adresse, tel, email : String)
+    + AbonneEntreprise(nom, rs, rc, adresse, tel, email : String)
+    + getRaisonSociale() / setRaisonSociale(...) : String
+    + getRegistreCommerce() / setRegistreCommerce(...) : String
+    + getTypeAbonne() : String
+    + getCategorieAbonne() : CategorieAbonne
+    + getInformationSpecifique() : String
+    + getNomComplet() : String
+    + validerDonnees() : void
+    + copierDepuis(autre : Abonne) : void
+  }
+
+  class Abonnement {
+    + {static} {final} PREFIXE_NUMERO : String = "ABN-"
+    - {static} compteurSequence : int
+    - numero : String
+    - typeService : TypeService
+    - dateCreation : LocalDate
+    - actif : boolean
+    - compteur : int
+    - abonne : Abonne
+    - {final} consommations : ArrayList<Consommation>
+    --
+    + Abonnement()
+    + Abonnement(typeService : TypeService, abonne : Abonne)
+    + Abonnement(typeService : TypeService, abonne : Abonne, date : LocalDate)
+    + ajouterConsommation(c : Consommation) : void
+    + getConsommations() : List<Consommation>
+    + trouverConsommationParPeriode(p : YearMonth) : Consommation
+    + aDesConsommations() : boolean
+    + getNombreConsommations() : int
+    + getAdresse() : String
+    + getStatutTexte() : String
+    + desactiver() / reactiver() : void
+    + getNumero() : String
+    + getTypeService() / setTypeService(...) : TypeService
+    + getDateCreation() / setDateCreation(...) : LocalDate
+    + isActif() / setActif(...) : boolean
+    + getCompteur() / setCompteur(...) : int
+    + getAbonne() / setAbonne(...) : Abonne
+    + toStringCourt() : String
+  }
+
+  class Consommation {
+    - {static} compteurId : int
+    - id : int
+    - periode : YearMonth
+    - quantite : double
+    - abonnement : Abonnement
+    --
+    + Consommation()
+    + Consommation(periode : YearMonth, quantite : double)
+    + Consommation(periode : YearMonth, quantite : double, a : Abonnement)
+    + getId() : int
+    + getPeriode() / setPeriode(...) : YearMonth
+    + getQuantite() : double
+    + setQuantite(q : double) throws ConsommationInvalideException : void
+    + getAbonnement() / setAbonnement(...) : Abonnement
+    + getTypeService() : TypeService
+    + getUnite() : String
+  }
+
+  class Facture {
+    + {static} {final} PREFIXE_FACTURE : String = "FAC-"
+    - {static} {final} SEQUENCES_PAR_ANNEE : Map<Integer, Integer>
+    - numero : String
+    - dateEmission : LocalDate
+    - periode : YearMonth
+    - tarifApplique : double
+    - montantTotal : double
+    - statut : StatutFacture
+    - abonnement : Abonnement
+    - consommation : Consommation
+    - paiement : Paiement
+    --
+    + Facture()
+    + Facture(a : Abonnement, c : Consommation, tarif : double)
+    + Facture(a : Abonnement, c : Consommation, tarif : double, d : LocalDate)
+    + {static} genererNumeroPourAnnee(annee : int) : String
+    + calculerMontant() : double
+    + recalculerMontantDepuisConsommation() : void
+    + marquerCommePayee(p : Paiement) : void
+    + isPayee() : boolean
+    + getTypeService() : TypeService
+    + getUnite() : String
+    + getStatutTexte() : String
+    + getNumero() / getDateEmission() / getPeriode()
+    + getTarifApplique() / getMontantTotal() / getStatut()
+    + getAbonnement() / getConsommation() / getPaiement()
+  }
+
+  class Paiement {
+    - {static} compteurId : int
+    - id : int
+    - datePaiement : LocalDate
+    - montant : double
+    - mode : ModePaiement
+    - facture : Facture
+    --
+    + Paiement()
+    + Paiement(facture : Facture, mode : ModePaiement)
+    + Paiement(facture : Facture, mode : ModePaiement, d : LocalDate)
+    + Paiement(d : LocalDate, m : double, mode : ModePaiement, f : Facture)
+    + getId() : int
+    + getDatePaiement() / setDatePaiement(...) : LocalDate
+    + getMontant() / setMontant(...) : double
+    + getMode() / setMode(...) : ModePaiement
+    + getFacture() / setFacture(...) : Facture
+    + getLibelleMode() : String
+  }
+}
+
+' --- Héritage, réalisation ---
+Exception <|-- ConsommationInvalideException
+Abonne <|-- AbonneParticulier
+Abonne <|-- AbonneEntreprise
+Facturable <|.. Facture
+
+' --- Associations, agrégations, compositions avec multiplicités ---
+Abonne "1" <-- "0..2" Abonnement : possède\n(≤ 1 Eau + ≤ 1 Électricité)
+Abonnement "1" *-- "0..*" Consommation : compose >
+Consommation --> "1" Abonnement : appartient à
+
+Abonnement "1" <-- "0..*" Facture : génère
+Facture "1" --> "1" Consommation : détaille
+Facture "1" -- "0..1" Paiement : réglée par
+
+AbonneParticulier ..> CategorieAbonne : retourne
+AbonneEntreprise ..> CategorieAbonne : retourne
+Abonnement --> TypeService
+Consommation ..> TypeService
+Facture ..> TypeService
+Facture --> StatutFacture
+Paiement --> ModePaiement
+
+Consommation ..> ConsommationInvalideException : lève
+
+legend right
+  <b>Conventions UML</b>
+  + public   - privé   # protégé
+  {abstract} méthode / classe abstraite
+  {static} attribut ou méthode statique
+  {final} constante ou champ final
+  *-- composition   o-- agrégation
+  --|> héritage     ..|> réalisation
+  Multiplicité métier « 0..2 » : au plus un
+  abonnement Eau ET un abonnement Électricité
+  par abonné (réservés même si inactifs).
+endlegend
+
+@enduml

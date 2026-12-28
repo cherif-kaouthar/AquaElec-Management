@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.StatistiquesController"
+            stylesheets="@../css/style.css" styleClass="page-scroll"
+            fitToWidth="true">
+
+    <VBox fx:id="racine" styleClass="page-container">
+
+        <VBox styleClass="card" spacing="12">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Filtres multicritères" styleClass="section-title"/>
+            </HBox>
+            <Label text="Les filtres s'appliquent instantanément. L'année et le mois filtrent la période de consommation/facturation et la date de paiement ; la catégorie et le service filtrent les abonnés, abonnements, factures et paiements."
+                   styleClass="card-subtitle" wrapText="true"/>
+
+            <FlowPane hgap="16" vgap="10">
+                <VBox spacing="5">
+                    <Label text="Année" styleClass="form-label"/>
+                    <ComboBox fx:id="cbAnnee" prefWidth="155" styleClass="champ-filtre"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label text="Mois" styleClass="form-label"/>
+                    <ComboBox fx:id="cbMois" prefWidth="165" styleClass="champ-filtre"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label text="Type de service" styleClass="form-label"/>
+                    <ComboBox fx:id="cbService" prefWidth="190" styleClass="champ-filtre"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label text="Catégorie d'abonné" styleClass="form-label"/>
+                    <ComboBox fx:id="cbCategorie" prefWidth="190" styleClass="champ-filtre"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label text=" " styleClass="form-label"/>
+                    <Button fx:id="btnReinitialiser" text="Réinitialiser les filtres"
+                            styleClass="btn-outline,btn-toolbar" onAction="#reinitialiserFiltres"/>
+                </VBox>
+            </FlowPane>
+
+            <Label fx:id="lblResumeFiltre" styleClass="value-strong" wrapText="true"/>
+        </VBox>
+
+        <Label text="Abonnés et abonnements (filtrés par catégorie et service)" styleClass="section-title"/>
+        <VBox fx:id="boiteKpiGeneral" spacing="12"/>
+
+        <Label text="Facturation, règlements et consommations" styleClass="section-title"/>
+        <VBox fx:id="boiteKpiFinancier" spacing="12"/>
+
+        <Label text="Analyse graphique" styleClass="section-title"/>
+
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Consommation mensuelle d'eau (m³)" styleClass="card-title"/>
+                <Label text="Volume d'eau consommé par période (filtres appliqués)" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartEau" prefHeight="250"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Consommation mensuelle d'électricité (kWh)" styleClass="card-title"/>
+                <Label text="Énergie consommée par période (filtres appliqués)" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartElec" prefHeight="250"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label text="Revenu encaissé par mois (DA)" styleClass="card-title"/>
+                <Label text="Encaissements regroupés selon la date de paiement" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartRevenu" prefHeight="260"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label text="Factures payées et non payées" styleClass="card-title"/>
+                <Label text="Répartition du nombre de factures émises sur la sélection" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartStatuts" prefHeight="260"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="10" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="2">
+                <Label text="Répartition du chiffre d'affaires encaissé par mode de paiement" styleClass="card-title"/>
+                <Label text="Espèces, carte bancaire et virement bancaire (selon la date de paiement et les filtres)" styleClass="card-subtitle"/>
+                <StackPane fx:id="conteneurChartModes" prefHeight="280"/>
+                <VBox styleClass="info-box" spacing="6">
+                    <Label fx:id="lblRevenuParMode" styleClass="value-strong" wrapText="true"/>
+                    <Label fx:id="lblPanierMoyen" styleClass="label-note" wrapText="true"/>
+                </VBox>
+            </VBox>
+        </GridPane>
+
+    </VBox>
+</ScrollPane>

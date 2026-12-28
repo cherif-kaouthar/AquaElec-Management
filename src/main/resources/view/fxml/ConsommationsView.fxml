@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.ConsommationsController"
+            stylesheets="@../css/style.css" styleClass="page-scroll"
+            fitToWidth="true">
+
+    <VBox fx:id="racine" styleClass="page-container">
+
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="62" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="38" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <VBox styleClass="card" spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Saisir une consommation mensuelle" styleClass="section-title"/>
+                <Label text="L'enregistrement d'une consommation valide génère immédiatement la facture correspondante."
+                       styleClass="card-subtitle" wrapText="true"/>
+
+                <Label fx:id="lblBandeauSaisie" visible="false" managed="false"/>
+
+                <GridPane hgap="14" vgap="12">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="Abonné *" styleClass="form-label"/>
+                        <ComboBox fx:id="cbAbonne" maxWidth="1.7976931348623157E308" styleClass="champ-formulaire"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="Abonnement (service) *" styleClass="form-label"/>
+                        <ComboBox fx:id="cbAbonnement" maxWidth="1.7976931348623157E308" styleClass="champ-formulaire"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <Label text="Mois de consommation *" styleClass="form-label"/>
+                        <ComboBox fx:id="cbMois" maxWidth="1.7976931348623157E308" styleClass="champ-formulaire"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Label text="Année de consommation *" styleClass="form-label"/>
+                        <Spinner fx:id="spAnnee" min="1900" max="2999" initialValue="2026" editable="true"
+                                 maxWidth="1.7976931348623157E308" styleClass="champ-formulaire"/>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                        <Label text="Quantité consommée *" styleClass="form-label"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <TextField fx:id="tfQuantite" promptText="Ex. : 25 ou 25,5"
+                                       HBox.hgrow="ALWAYS" maxWidth="1.7976931348623157E308" styleClass="champ-formulaire"/>
+                            <Label fx:id="lblUnite" text="m³" styleClass="value-strong"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                        <Label text="Date d'émission de la facture *" styleClass="form-label"/>
+                        <DatePicker fx:id="dpDateEmission" maxWidth="1.7976931348623157E308" styleClass="champ-formulaire"/>
+                    </VBox>
+                </GridPane>
+
+                <VBox spacing="6" styleClass="info-box">
+                    <Label fx:id="lblTarifApplicable" styleClass="value-strong" wrapText="true"/>
+                    <Label fx:id="lblApercuMontant" styleClass="money-large" wrapText="true"/>
+                    <Label fx:id="lblAlerteSaisie" styleClass="form-label" wrapText="true" visible="false" managed="false"/>
+                </VBox>
+
+                <FlowPane hgap="10" vgap="10" alignment="CENTER_LEFT">
+                    <Button fx:id="btnEnregistrer" text="Enregistrer la consommation et générer la facture"
+                            styleClass="btn-primary,btn-toolbar" onAction="#enregistrerConsommation"/>
+                    <Button fx:id="btnViderSaisie" text="Vider la quantité"
+                            styleClass="btn-ghost,btn-toolbar" onAction="#viderQuantite"/>
+                </FlowPane>
+            </VBox>
+
+            <VBox styleClass="card" spacing="12" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Règles de saisie et de facturation" styleClass="section-title"/>
+
+                <VBox spacing="8" styleClass="info-box">
+                    <Label text="Tarifs unitaires actuellement en vigueur" styleClass="form-label"/>
+                    <Label fx:id="lblTarifsActuels" styleClass="label-note" wrapText="true"/>
+                </VBox>
+
+                <Label text="• Quantité strictement supérieure à zéro (virgule ou point acceptés)." styleClass="label-note" wrapText="true"/>
+                <Label text="• Abonné actif et abonnement actif obligatoires." styleClass="label-note" wrapText="true"/>
+                <Label text="• Une seule consommation et une seule facture par abonnement et par période (même si la période est future)." styleClass="label-note" wrapText="true"/>
+                <Label text="• Le tarif applicable dépend du service et de la catégorie de l'abonné. Il est mémorisé dans la facture (tarifApplique)." styleClass="label-note" wrapText="true"/>
+                <Label text="• Numérotation des factures : FAC-AAAA-NNN, séquence remise à 1 chaque année d'émission." styleClass="label-note" wrapText="true"/>
+                <Label text="• Toute consommation dont la facture est payée devient non modifiable." styleClass="label-note" wrapText="true"/>
+            </VBox>
+        </GridPane>
+
+        <VBox spacing="12" styleClass="card">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Historique des consommations" styleClass="section-title"/>
+                <Label fx:id="lblResumeConso" styleClass="muted-label"/>
+            </HBox>
+
+            <FlowPane hgap="12" vgap="10" alignment="CENTER_LEFT">
+                <TextField fx:id="tfRechercheConso" promptText="Nom de l'abonné, n° abonnement ABN-..."
+                           prefWidth="340" styleClass="search-field,champ-filtre"/>
+                <ComboBox fx:id="cbServiceFiltre" prefWidth="200" styleClass="champ-filtre"/>
+                <ComboBox fx:id="cbPeriodeFiltre" prefWidth="210" styleClass="champ-filtre"/>
+                <Button fx:id="btnResetFiltresConso" text="Réinitialiser" styleClass="btn-outline,btn-toolbar" onAction="#reinitialiserFiltresConso"/>
+            </FlowPane>
+
+            <TableView fx:id="tableConsommations" prefHeight="430" minHeight="300"/>
+            <Label text="La modification recalcule le montant avec le tarif d'origine stocké dans la facture et conserve son numéro."
+                   styleClass="label-note" wrapText="true"/>
+        </VBox>
+
+    </VBox>
+</ScrollPane>

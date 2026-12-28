@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.MainController" styleClass="root"
+            stylesheets="@../css/style.css" prefWidth="1440" prefHeight="900">
+
+    <left>
+        <VBox styleClass="sidebar" BorderPane.alignment="CENTER_LEFT">
+            <HBox styleClass="brand-box" alignment="CENTER_LEFT" spacing="12">
+                <StackPane fx:id="brandLogoBox"/>
+                <VBox spacing="2">
+                    <Label text="AquaElec" styleClass="brand-title"/>
+                    <Label text="Management" styleClass="brand-subtitle"/>
+                </VBox>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" styleClass="clean-scroll" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="menuBox" styleClass="nav-menu">
+                    <Button fx:id="btnDashboard" text="Tableau de bord" userData="dashboard"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                    <Button fx:id="btnAbonnes" text="Abonnés" userData="abonnes"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                    <Button fx:id="btnAbonnements" text="Abonnements" userData="abonnements"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                    <Button fx:id="btnConsommations" text="Consommations" userData="consommations"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                    <Button fx:id="btnFactures" text="Factures" userData="factures"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                    <Button fx:id="btnPaiements" text="Paiements" userData="paiements"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                    <Button fx:id="btnTarifs" text="Tarifs" userData="tarifs"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                    <Button fx:id="btnStatistiques" text="Statistiques" userData="statistiques"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                    <Button fx:id="btnAPropos" text="Paramètres / À propos" userData="apropos"
+                            styleClass="nav-button" maxWidth="1.7976931348623157E308" onAction="#naviguer"/>
+                </VBox>
+            </ScrollPane>
+
+            <VBox styleClass="sidebar-footer">
+                <Label text="Stockage 100 % en mémoire" styleClass="sidebar-footer-title"/>
+                <Label text="ArrayList • Aucune base de données&#10;Les données s'effacent à la fermeture."
+                       styleClass="sidebar-footer-text" wrapText="true"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <top>
+        <HBox styleClass="header-bar" alignment="CENTER_LEFT" spacing="16" BorderPane.alignment="CENTER">
+            <VBox spacing="3">
+                <Label fx:id="lblTitrePage" text="Tableau de bord" styleClass="page-title"/>
+                <Label fx:id="lblSousTitrePage" text="Vue d'ensemble de l'activité" styleClass="page-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Label fx:id="lblDateDuJour" styleClass="header-chip"/>
+                <Label text="Session en mémoire vive" styleClass="header-chip"/>
+            </HBox>
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane fx:id="contentArea" styleClass="content-area" BorderPane.alignment="CENTER"/>
+    </center>
+</BorderPane>

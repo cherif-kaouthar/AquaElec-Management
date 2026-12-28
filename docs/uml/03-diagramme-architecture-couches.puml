@@ -1,0 +1,116 @@
+@startuml
+title Architecture en couches — AquaElec Management (100 % mémoire vive)
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+
+node "Points d'entrée (paquetage par défaut)" #DCEFF6 {
+  [Main] as Main
+  [Launcher] as Launcher
+}
+
+package "view — Présentation JavaFX (FXML, CSS, dialogues, PDF)" #E8F7FB {
+  [Vues FXML + style.css] as FXML
+  [DialoguesCommuns\nDialoguesFormulaires] as Dialogues
+  [FactureDocument] as Doc
+  [PdfExportService\nImpressionService] as Export
+  [ComposantsUi, Icones, LogoFactory] as Widgets
+}
+
+package "controller — Contrôleurs FXML" #E9F8F2 {
+  [MainController] as MainCtrl
+  [PageControleur (extends Rafraichissable)] as IPC
+  [9 contrôleurs de pages] as CtrlPages
+}
+
+package "service — Règles métier & orchestration" #EAF5FB {
+  [Fournisseur\n(listes ArrayList en mémoire)] as Fourn
+  [GestionTarifs] as Tarifs
+  [Statistiques] as Stats
+  [FiltreStatistiques] as Filtre
+}
+
+package "model — Entités métier POO" #F2F8FC {
+  [Abonne (abstraite)\nAbonneParticulier, AbonneEntreprise] as Ab
+  [Abonnement\n(composition des consommations)] as Abo
+  [Consommation] as C
+  [Facture] as F
+  [Paiement] as P
+}
+
+package "Transverses" #FAFCFD {
+  [enums\nTypeService, CategorieAbonne,\nModePaiement, StatutFacture] as Enums
+  [interfaces\nFacturable] as IFac
+  [exceptions\nConsommationInvalideException] as Exc
+  [util\nFormatUtil, ValidationUtil, ComboBoxUtil] as Util
+}
+
+cloud "Persistance / Base de données\nNON UTILISÉE" as PasBDD #FFECEC
+
+' Flux de lancement et injection
+Main --> MainCtrl
+Launcher --> Main : Application.launch
+MainCtrl --> FXML : FXMLLoader + injection Fournisseur
+MainCtrl --> IPC : rafraîchissement des pages
+IPC <|.. CtrlPages
+MainCtrl --> CtrlPages : instanciation paresseuse et cache
+
+' Contrôleurs -> métier et vues
+CtrlPages --> Fourn : appels métier validés
+CtrlPages --> Abo
+CtrlPages --> F
+CtrlPages --> Dialogues : ouvre dialogues / aperçus
+CtrlPages --> Export : boutons PDF / Imprimer
+FXML --> CtrlPages : contrôleur fx:controller
+FXML --> Widgets
+
+' Dialogues et PDF
+Dialogues --> Fourn : exécute l'action sur confirmation
+Dialogues --> Ab
+Dialogues --> Exc : intercepte les erreurs métier
+Doc --> F
+Doc --> Fourn : constantes de l'entreprise
+Export --> F
+Export --> Doc : même gabarit (JavaFX / OpenPDF)
+
+' Services -> modèle
+Fourn --> Ab
+Fourn --> Abo
+Fourn --> F
+Fourn --> P
+Fourn *-- Tarifs
+Fourn *-- Stats
+Stats --> Fourn : calculs dynamiques
+Stats ..> Filtre
+Fourn ..> C : crée via Abonnement
+Fourn ..> Exc : valide et propage
+
+' Modèle -> interfaces / enums / util / exceptions
+F ..|> IFac
+Ab ..> Enums
+Abo ..> Enums
+F ..> Enums
+P ..> Enums
+C --> Abo
+F --> C
+F --> Abo
+F --> P
+Ab ..> Util
+C ..> Util
+F ..> Util
+C ..> Exc
+Tarifs --> Enums
+Filtre --> Enums
+
+note bottom of PasBDD
+  <b>Règle stricte du projet</b> :
+  Toutes les données vivent dans des ArrayList privées de Fournisseur
+  et d'Abonnement pendant la durée de la session JVM.
+  Aucun JDBC, JPA, fichier binaire ou JSON de persistance.
+  La fermeture de l'application efface la session.
+end note
+
+@enduml

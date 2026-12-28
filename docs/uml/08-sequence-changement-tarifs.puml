@@ -1,0 +1,77 @@
+@startuml
+title Diagramme de séquence — Changement de tarifs et immutabilité de l'historique
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 13
+skinparam sequenceArrowColor #167A9B
+skinparam sequenceParticipantBorderColor #167A9B
+skinparam sequenceParticipantBackgroundColor #EAF7FB
+skinparam sequenceGroupBorderColor #20A4C7
+skinparam sequenceGroupBackgroundColor #F4FBFD
+
+autonumber "<b>[0]"
+
+actor "Gestionnaire" as Admin
+boundary "TarifsController\n(TarifsView.fxml)" as Ctrl
+participant "Fournisseur" as Fourn
+participant "GestionTarifs" as GT
+participant "Facture (existante)" as FacOld
+participant "Facture (nouvelle)" as FacNew
+participant "ValidationUtil /\nFormatUtil" as Util
+
+Admin -> Ctrl : saisit les 4 tarifs dans le formulaire\n(Eau Particulier, Eau Entreprise,\nÉlectricité Particulier, Électricité Entreprise)
+activate Ctrl
+
+Ctrl -> GT : simulation instantanée getTarif(...)\nsur 25 m³ et 150 kWh à chaque frappe
+note right of GT
+  L'aperçu de simulation lit les champs saisis,
+  même avant de cliquer sur « Enregistrer les tarifs ».
+end note
+
+alt Saisie invalide (vide, texte non numérique, zéro ou valeur négative)
+  Ctrl -> Util : analyserTarifPositif(texte)
+  Util --> Ctrl : lève IllegalArgumentException
+  Ctrl -> Admin : bannière d'erreur, tarifs en vigueur strictement inchangés
+else Les 4 tarifs sont strictement positifs
+  Admin -> Ctrl : clique « Enregistrer les tarifs »
+  Ctrl -> Fourn : modifierTarifs(eauPart, eauEnt, elecPart, elecEnt)
+  activate Fourn
+  Fourn -> GT : met à jour les 4 attributs tarif... après validation
+  Fourn --> Ctrl : confirmation (nouveaux tarifs actifs)
+  deactivate Fourn
+
+  par Boucle sur toutes les factures déjà émises
+    Ctrl -> FacOld : getTarifApplique(), getMontantTotal()
+    FacOld --> Ctrl : valeurs d'origine strictement INCHANGÉES
+  end
+
+  Ctrl -> Admin : lblHistoriqueTarifs et table des tarifs appliqués actualisés :\n« Les factures déjà émises conservent leur tarifApplique. »
+
+  opt Rétablissement des tarifs initiaux (option séparée)
+    Admin -> Ctrl : clique « Tarifs initiaux (50 / 80 / 10 / 15) »
+    Ctrl -> Admin : boîte de confirmation « Rétablir les tarifs initiaux »\n« Les factures déjà émises ne seront pas modifiées. »
+    alt Utilisateur confirme (« Oui, rétablir »)
+      Ctrl -> GT : reinitialiserTarifsInitiaux() (via Fournisseur)
+      GT -> GT : tarifs = constantes final\n50 / 80 / 10 / 15 DA
+    else Utilisateur annule
+      Ctrl -> GT : aucun changement
+    end
+  end
+
+  opt Émission ultérieure d'une nouvelle consommation
+    Admin -> Fourn : enregistrerConsommation(abonnement, nouvellePeriode, qte)
+    Fourn -> GT : getTarif(typeService, abonne)
+    GT --> Fourn : NOUVEAU tarif courant en vigueur
+    Fourn -> FacNew : new Facture(..., tarifApplique = nouveauTarif, ...)
+    FacNew -> FacNew : tarifApplique figé au nouveau tarif\nmontantTotal = qte × nouveauTarif
+    note right of FacNew
+      Illustration de la règle :
+      la nouvelle facture utilise le nouveau tarif
+      tandis que FacOld garde l'ancien tarifApplique.
+    end note
+  end
+end
+deactivate Ctrl
+
+@enduml

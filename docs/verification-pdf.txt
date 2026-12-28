@@ -1,0 +1,135 @@
+VÉRIFICATION GÉOMÉTRIQUE ET TEXTUELLE DES FACTURES PDF — AQUAELEC MANAGEMENT
+Moteur PDF : PyMuPDF 2.0 / Rendu 150 DPI + analyse de pixels Pillow
+
+==============================================================================
+FACTURE PDF : docs\exemple-facture.pdf (unité attendue : m³)
+==============================================================================
+[OK] Fichier présent et non vide (2738 octets).
+[OK] Signature binaire %PDF- valide.
+[OK] La facture tient sur exactement 1 page.
+[OK] Format de page A4 conforme (595.0 x 842.0 pt).
+[OK] Tous les 22 libellés français requis sont présents avec leurs accents (numéro, période, unité m³, montants, statut).
+[OK] Aucun caractère de remplacement corrompu (U+FFFD) dans le texte extrait.
+[OK] 53 segments de texte visibles détectés sur la page.
+[OK] Tous les textes respectent une marge de sécurité de 30 pt (emprise : x=[48.0 ; 553.0], y=[49.0 ; 561.2] sur 595x842 pt).
+[OK] Aucune collision typographique entre les 53 segments de texte.
+[OK] 38 tracés vectoriels (cadres / lignes) présents.
+[OK] Tous les cadres et filets vectoriels sont contenus dans la feuille (marge ≥ 20 pt).
+[OK] Prévisualisation PNG 150 DPI enregistrée (135733 octets).
+[OK] Bordure extérieure de 20 px entièrement blanche (0 pixel(s) non blanc).
+[OK] Zone « en-tête (bandeau AquaElec / FACTURE) » correctement imprimée (6828 pixels d'encre échantillonnés).
+[OK] Zone « tableau des consommations » correctement imprimée (15457 pixels d'encre échantillonnés).
+[OK] Zone « pied de page » correctement imprimée (2406 pixels d'encre échantillonnés).
+[OK] Dimensions du rendu A4 à 150 DPI conformes (1240 x 1755 px).
+[OK] Densité d'encre équilibrée : 13.59 % (attendu entre 1 % et 30 %).
+--- Extrait textuel intégral (contrôle visuel des accents) ---
+   AquaElec Management - 15 Rue des Hydrauliciens, Alger, Algérie - Tél : 021 00 00 00 - contact@aquaelec.dz
+   Merci de votre confiance. Le tarif appliqué est figé à l'émission de la facture.
+   AquaElec Management
+   Distribution d'Eau et d'Électricité
+   15 Rue des Hydrauliciens, Alger, Algérie
+   Tél : 021 00 00 00  -  contact@aquaelec.dz
+   FACTURE
+   N° FAC-2026-001
+   Date d'émission : 05/09/2026
+   Période : Septembre 2026
+   Informations de l'abonné
+   Nom : Ahmed
+   Prénom : Ali
+   Catégorie : Particulier
+   Adresse : 12 Rue Exemple
+   Téléphone : 0550000000
+   Email : ahmed@example.com
+   Informations de l'abonnement
+   N° d'abonnement : ABN-001
+   Type de service : Eau
+   Tarif appliqué : 50,00 DA / m³
+   Période facturée : Septembre 2026
+   Unité de mesure : m³
+   Statut de l'abonné : Actif
+   Désignation
+   Période
+   Quantité
+   Unité
+   Tarif appliqué
+   Montant
+   Consommation d'eau
+   Septembre 2026
+   25
+   m³
+   50,00 DA
+   1 250,00 DA
+   Montant total à
+   payer
+   1 250,00 DA
+   Statut de paiement : Payée
+   Réglée le 10/09/2026  |  Mode : Espèces  |  Montant payé : 1 250,00 DA  |  Paiement n° 1
+
+==============================================================================
+FACTURE PDF : docs\exemple-facture-electricite.pdf (unité attendue : kWh)
+==============================================================================
+[OK] Fichier présent et non vide (2768 octets).
+[OK] Signature binaire %PDF- valide.
+[OK] La facture tient sur exactement 1 page.
+[OK] Format de page A4 conforme (595.0 x 842.0 pt).
+[OK] Tous les 23 libellés français requis sont présents avec leurs accents (numéro, période, unité kWh, montants, statut).
+[OK] Aucun caractère de remplacement corrompu (U+FFFD) dans le texte extrait.
+[OK] 53 segments de texte visibles détectés sur la page.
+[OK] Tous les textes respectent une marge de sécurité de 30 pt (emprise : x=[48.0 ; 553.0], y=[49.0 ; 561.2] sur 595x842 pt).
+[OK] Aucune collision typographique entre les 53 segments de texte.
+[OK] 38 tracés vectoriels (cadres / lignes) présents.
+[OK] Tous les cadres et filets vectoriels sont contenus dans la feuille (marge ≥ 20 pt).
+[OK] Prévisualisation PNG 150 DPI enregistrée (142433 octets).
+[OK] Bordure extérieure de 20 px entièrement blanche (0 pixel(s) non blanc).
+[OK] Zone « en-tête (bandeau AquaElec / FACTURE) » correctement imprimée (6847 pixels d'encre échantillonnés).
+[OK] Zone « tableau des consommations » correctement imprimée (15631 pixels d'encre échantillonnés).
+[OK] Zone « pied de page » correctement imprimée (2406 pixels d'encre échantillonnés).
+[OK] Dimensions du rendu A4 à 150 DPI conformes (1240 x 1755 px).
+[OK] Densité d'encre équilibrée : 13.76 % (attendu entre 1 % et 30 %).
+--- Extrait textuel intégral (contrôle visuel des accents) ---
+   AquaElec Management - 15 Rue des Hydrauliciens, Alger, Algérie - Tél : 021 00 00 00 - contact@aquaelec.dz
+   Merci de votre confiance. Le tarif appliqué est figé à l'émission de la facture.
+   AquaElec Management
+   Distribution d'Eau et d'Électricité
+   15 Rue des Hydrauliciens, Alger, Algérie
+   Tél : 021 00 00 00  -  contact@aquaelec.dz
+   FACTURE
+   N° FAC-2026-004
+   Date d'émission : 06/09/2026
+   Période : Septembre 2026
+   Informations de l'abonné
+   Raison sociale : SARL Exemple
+   Registre de commerce : RC-2027-001
+   Catégorie : Entreprise
+   Adresse : 20 Rue Exemple
+   Téléphone : 0551111111
+   Email : contact@exemple.com
+   Informations de l'abonnement
+   N° d'abonnement : ABN-004
+   Type de service : Électricité
+   Tarif appliqué : 15,00 DA / kWh
+   Période facturée : Septembre 2026
+   Unité de mesure : kWh
+   Statut de l'abonné : Actif
+   Désignation
+   Période
+   Quantité
+   Unité
+   Tarif appliqué
+   Montant
+   Consommation d'électricité
+   Septembre 2026
+   500
+   kWh
+   15,00 DA
+   7 500,00 DA
+   Montant total à
+   payer
+   7 500,00 DA
+   Statut de paiement : Payée
+   Réglée le 15/09/2026  |  Mode : Carte bancaire  |  Montant payé : 7 500,00 DA  |  Paiement n° 3
+
+==============================================================================
+Contrôles en échec : 0
+RESULTAT VERIFICATION PDF : SUCCÈS COMPLET (2 factures, 0 anomalie)
+==============================================================================

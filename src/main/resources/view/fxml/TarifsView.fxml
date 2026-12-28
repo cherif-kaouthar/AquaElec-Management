@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.TarifsController"
+            stylesheets="@../css/style.css" styleClass="page-scroll"
+            fitToWidth="true">
+
+    <VBox fx:id="racine" styleClass="page-container">
+
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="58" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="42" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <VBox styleClass="card" spacing="14" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Tarifs unitaires de facturation" styleClass="section-title"/>
+                <Label text="Montants en dinars algériens (DA) strictement positifs. Seules les nouvelles factures utilisent les nouveaux tarifs."
+                       styleClass="card-subtitle" wrapText="true"/>
+
+                <Label fx:id="lblBandeauTarifs" visible="false" managed="false"/>
+
+                <GridPane hgap="14" vgap="12">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="Eau — Particulier (DA / m³) *" styleClass="form-label"/>
+                        <TextField fx:id="tfEauParticulier" styleClass="champ-formulaire"/>
+                    </VBox>
+                    <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="Eau — Entreprise (DA / m³) *" styleClass="form-label"/>
+                        <TextField fx:id="tfEauEntreprise" styleClass="champ-formulaire"/>
+                    </VBox>
+                    <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <Label text="Électricité — Particulier (DA / kWh) *" styleClass="form-label"/>
+                        <TextField fx:id="tfElectriciteParticulier" styleClass="champ-formulaire"/>
+                    </VBox>
+                    <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Label text="Électricité — Entreprise (DA / kWh) *" styleClass="form-label"/>
+                        <TextField fx:id="tfElectriciteEntreprise" styleClass="champ-formulaire"/>
+                    </VBox>
+                </GridPane>
+
+                <FlowPane hgap="10" vgap="10" alignment="CENTER_LEFT">
+                    <Button fx:id="btnEnregistrer" text="Enregistrer les tarifs"
+                            styleClass="btn-primary,btn-toolbar" onAction="#enregistrerTarifs"/>
+                    <Button fx:id="btnAnnulerChamps" text="Annuler la saisie"
+                            styleClass="btn-outline,btn-toolbar" onAction="#annulerSaisieTarifs"/>
+                    <Button fx:id="btnDefaut" text="Tarifs initiaux (50 / 80 / 10 / 15)"
+                            styleClass="btn-secondary,btn-toolbar" onAction="#revenirTarifsDefaut"/>
+                </FlowPane>
+            </VBox>
+
+            <VBox styleClass="card" spacing="12" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Simulation instantanée" styleClass="section-title"/>
+                <Label text="Montants calculés à partir des valeurs saisies ci-contre (avant ou après enregistrement) :"
+                       styleClass="card-subtitle" wrapText="true"/>
+
+                <VBox spacing="6" styleClass="info-box">
+                    <Label text="Consommation d'eau de 25 m³" styleClass="form-label"/>
+                    <Label fx:id="lblSimuEauParticulier" styleClass="value-strong" wrapText="true"/>
+                    <Label fx:id="lblSimuEauEntreprise" styleClass="value-strong" wrapText="true"/>
+                </VBox>
+
+                <VBox spacing="6" styleClass="info-box">
+                    <Label text="Consommation d'électricité de 150 kWh" styleClass="form-label"/>
+                    <Label fx:id="lblSimuElecParticulier" styleClass="value-strong" wrapText="true"/>
+                    <Label fx:id="lblSimuElecEntreprise" styleClass="value-strong" wrapText="true"/>
+                </VBox>
+            </VBox>
+        </GridPane>
+
+        <VBox styleClass="card" spacing="12">
+            <Label text="Protection des factures historiques (tarifApplique)" styleClass="section-title"/>
+            <Label text="Chaque facture mémorise le tarif unitaire en vigueur au moment de sa création (attribut tarifApplique). Modifier les tarifs dans cette page ne modifie jamais les factures déjà émises, même après leur édition ultérieure de consommation."
+                   styleClass="label-note" wrapText="true"/>
+
+            <Label fx:id="lblHistoriqueTarifs" styleClass="value-strong" wrapText="true"/>
+
+            <TableView fx:id="tableTarifsAppliques" prefHeight="230"/>
+        </VBox>
+
+    </VBox>
+</ScrollPane>
