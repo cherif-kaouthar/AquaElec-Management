@@ -1,6 +1,11 @@
 # Build outputs
 target/
 
+# Portable runtime assets (local copy of JavaFX/OpenPDF + app JAR)
+lib/
+AquaElecManagement.jar
+"Lancer AquaElec Management.cmd"
+
 # IDE
 .idea/
 *.iml

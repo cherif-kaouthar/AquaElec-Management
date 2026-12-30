@@ -83,7 +83,13 @@ $cp = (Get-Content target/classpath.txt -Raw).Trim()
 & "$env:JAVA_HOME\bin\java.exe" -cp "target/classes;$cp" Launcher
 ```
 
-### 4.3 Crochets de vérification automatisée
+### 4.3 Lancement portable par double-clic (sans Maven)
+
+Le dossier du projet contient également tout le nécessaire pour un lancement direct :
+`Lancer AquaElec Management.cmd`, `AquaElecManagement.jar` et `lib\` (les 10 modules JavaFX 25.0.5 et OpenPDF 1.3.43).
+Double-cliquez simplement sur **`Lancer AquaElec Management.cmd`** : aucun Maven ni téléchargement n'est requis, seul le **JDK 25** doit être installé (`javaw.exe`). Le lanceur utilise `%~dp0`, il fonctionne donc quelle que soit la position du dossier.
+
+### 4.4 Crochets de vérification automatisée
 
 `Main` accepte deux crochets sans effet en usage normal :
 
